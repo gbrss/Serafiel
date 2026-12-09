@@ -719,4 +719,5 @@
     <string name="trusted_change">Mudar contato</string>
     <string name="trusted_share_with">Compartilhar com %1$s</string>
     <string name="trusted_comment">🛡️ Estou em movimento: acompanhe minha localização por segurança.</string>
+    <string name="beacon_waiting_gps">Ainda não temos sua localização: seu farol será ativado sozinho quando o GPS encontrar você. Ative a localização e vá a um lugar aberto.</string>
 </resources>

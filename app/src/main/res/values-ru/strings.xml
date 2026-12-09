@@ -719,4 +719,5 @@
     <string name="trusted_change">Сменить контакт</string>
     <string name="trusted_share_with">Поделиться с %1$s</string>
     <string name="trusted_comment">🛡️ Я в пути: следите за моей геопозицией для безопасности.</string>
+    <string name="beacon_waiting_gps">Вашего местоположения пока нет: маяк включится сам, как только GPS вас найдёт. Включите геолокацию и выйдите на открытое место.</string>
 </resources>

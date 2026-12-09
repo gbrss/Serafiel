@@ -781,12 +781,15 @@ class SerafielViewModel(
             avatarColor = AvatarColor.fromKey(existingBeacon.avatarColor),
             languages = existingBeacon.languages,
             zone = zone,
-            active = existingBeacon.active,
+            active = existingBeacon.active ||
+                (com.example.data.PrivacySettings.pendingBeaconGps.value && zone.hasValidCoords && zone.isFromGps),
             radiusKm = _radiusKm.value,
             photoData = existingBeacon.photoData,
             photoUrl = existingBeacon.photoUrl,
             online = isOnline,
-        )
+        ).onSuccess {
+            if (zone.hasValidCoords && zone.isFromGps) com.example.data.PrivacySettings.setPendingBeaconGps(false)
+        }
     }
 
     fun updateOnlinePresence(inForeground: Boolean) {
@@ -862,6 +865,7 @@ class SerafielViewModel(
                 return@launch
             }
 
+            var noRealPosition = false
             val effectiveZone = when {
                 _currentZone.value.hasValidCoords -> _currentZone.value
                 existingBeacon != null && (existingBeacon.approxLat != 0.0 || existingBeacon.approxLon != 0.0) -> ZoneLocation(
@@ -872,8 +876,13 @@ class SerafielViewModel(
                     isFromGps = false,
                     accuracyMeters = existingBeacon.accuracyMeters,
                 )
-                else -> LocationHelper.fallbackZones.first()
+                else -> {
+                    // Sin GPS todavía: no publiques una baliza activa en una ciudad inventada.
+                    noRealPosition = true
+                    LocationHelper.fallbackZones.first()
+                }
             }
+            if (noRealPosition) com.example.data.PrivacySettings.setPendingBeaconGps(beaconActive)
 
             val beaconResult = repository.upsertMyBeacon(
                 userId = currentUserId,
@@ -883,14 +892,16 @@ class SerafielViewModel(
                 avatarColor = avatarColor,
                 languages = languages.ifEmpty { listOf(tr(R.string.s_espanol)) },
                 zone = effectiveZone,
-                active = beaconActive,
+                active = beaconActive && !noRealPosition,
                 radiusKm = clampedRadius,
                 photoData = resolvedPhotoData,
                 photoUrl = resolvedPhotoUrl,
                 online = resolvedShowOnline,
             )
             _isBusy.value = false
-            if (beaconResult.isSuccess) {
+            if (beaconResult.isSuccess && noRealPosition) {
+                _snackbarEvents.tryEmit(tr(R.string.beacon_waiting_gps))
+            } else if (beaconResult.isSuccess) {
                 _snackbarEvents.tryEmit(tr(R.string.s_tu_perfil_y_baliza_se))
             } else {
                 _snackbarEvents.tryEmit(

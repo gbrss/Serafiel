@@ -48,6 +48,17 @@ object PrivacySettings {
         precision = Precision.entries.firstOrNull { it.level == level } ?: Precision.APPROX
         _precisionFlow.value = precision
         _ghostUntilMs.value = p.getLong(KEY_GHOST_UNTIL, 0L)
+        _pendingBeaconGps.value = p.getBoolean("beacon_pending_gps", false)
+    }
+
+    private val _pendingBeaconGps = MutableStateFlow(false)
+
+    /** Baliza guardada sin posición GPS: queda apagada y se activa sola con el primer punto de GPS. */
+    val pendingBeaconGps: StateFlow<Boolean> = _pendingBeaconGps.asStateFlow()
+
+    fun setPendingBeaconGps(value: Boolean) {
+        appContext?.let { prefs(it).edit().putBoolean("beacon_pending_gps", value).apply() }
+        _pendingBeaconGps.value = value
     }
 
     /** Contacto de confianza para compartir la ubicación en vivo por seguridad ("" = ninguno). */

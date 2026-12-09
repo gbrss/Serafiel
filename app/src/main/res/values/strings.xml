@@ -721,4 +721,5 @@
     <string name="trusted_change">Cambiar contacto</string>
     <string name="trusted_share_with">Compartir con %1$s</string>
     <string name="trusted_comment">🛡️ Me estoy moviendo: sigue mi ubicación por seguridad.</string>
+    <string name="beacon_waiting_gps">Aún no tenemos tu ubicación: tu baliza se activará sola cuando el GPS te encuentre. Activa la ubicación y sal a un lugar abierto.</string>
 </resources>

@@ -1165,6 +1165,22 @@ private fun SerafielAuthenticatedShell(
             }
         }
 
+        val waitingGps by com.example.data.PrivacySettings.pendingBeaconGps.collectAsStateWithLifecycle()
+        if (waitingGps && online) {
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.tertiaryContainer,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 64.dp),
+            ) {
+                Text(
+                    tr(R.string.beacon_waiting_gps),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                )
+            }
+        }
+
         // Avisos flotantes: centrados y compactos.
         SnackbarHost(
             hostState = snackbarHostState,
